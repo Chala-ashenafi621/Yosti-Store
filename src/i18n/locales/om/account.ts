@@ -1,0 +1,68 @@
+import type { Translation } from "../../types";
+
+export const account: Translation["account"] = {
+  profileTitle: "Piroofaayilii koo",
+  memberSince: "miseensa {date} irraa kaasee",
+  personalDetails: "Odeeffannoo dhuunfaa",
+  profileUpdated: "Piroofaayiliin haaromfameera",
+  changePassword: "Jecha icciitii jijjiiri",
+  currentPassword: "Jecha icciitii amma jiru",
+  passwordChanged: "Jechi icciitii jijjiirameera",
+  settings: "Qindaa'ina",
+  administrator: "Bulchaa",
+  merchant: "Daldalaa",
+  nav_overview: "Ilaalcha waliigalaa",
+  nav_merchantsStores: "Daldaltootaa fi suuqiiwwan",
+  nav_products: "Oomishaalee",
+  nav_orders: "Ajajawwan",
+  nav_users: "Fayyadamtoota",
+  nav_settings: "Qindaa'ina",
+  nav_categories: "Ramaddiiwwan",
+  nav_storeSettings: "Qindaa'ina suuqii",
+  nav_analytics: "Xiinxala",
+  nav_accountSettings: "Qindaa'ina herregaa",
+  rejectedTitle: "Iyyannoon daldalaa kee hin mirkanoofne",
+  rejectedText:
+    "Yosti Store irratti bitachuu itti fufuu dandeessa. Iyyannoon kee irra deebi'amee akka ilaalamu yoo barbaadde bulchaa Yosti Store qunnami.",
+  pendingTitle: "Suuqiin kee mirkaneessa eeggachaa jira",
+  pendingText:
+    "Bulchaan Yosti Store daldalaa haaraa hunda ni ilaala. Erga mirkanaa'ee booda asitti oomishaalee dabaluu fi ajajawwan bulchuu dandeessa. Hanga sanaatti bitachuu itti fufuu dandeessa.",
+  suspendedTitle: "Suuqiin kee dhaabbateera",
+  suspendedText:
+    "Suuqii kee irra deebisanii hojii irra oolchuuf maaloo bulchaa Yosti Store qunnami.",
+  adminSettingsSub: "Filannoo kee fi akkaataa herregoonni haaraan itti uumaman.",
+  yourPreferences: "Filannoo kee",
+  newAccounts: "Herregoota haaraa",
+  requireConfirmation: "Galmee haaraaf mirkaneessa imeelii gaafadhu",
+  confirmOn:
+    "Banaa: maamiltoonni fi daldaltoonni haaraan imeelii liinkii mirkaneessaa qabu argatu, hanga bananiitti seenuu hin danda'an.",
+  confirmOff:
+    "Cufaa: maamiltoonni fi daldaltoonni haaraan erga galmaa'anii battaluma herrega isaanii fayyadamuu danda'u. Imeeliin mirkaneessaa hin ergamu.",
+  appliesNote:
+    "Galmee haaraa qofaaf hojjeta — herregoonni duraan jiran hin tuqaman. Yeroo dhumaaf kan jijjiirame {date}.",
+  toastConfirmOn: "Galmaa'oonni haaraan amma imeelii isaanii mirkaneessuu qabu",
+  toastConfirmOff: "Galmaa'oonni haaraan amma battaluma jalqabuu danda'u",
+  accountSettingsTitle: "Qindaa'ina herregaa",
+  accountSettingsSub: "Filannoo dhuunfaa herrega daldalaa keetiif.",
+  profileLinkText: "Maqaa ykn jecha icciitii kee jijjiiruuf piroofaayilii kee bani.",
+  openProfile: "Piroofaayilii koo bani",
+  setPassword: "Jecha icciitii qopheessi",
+  setPasswordDesc:
+    "Amma Google tiin seenaa jirta. Imeelii fi jecha icciitiitiin seenuu akka dandeessuuf jecha icciitii dabali.",
+  passwordSet: "Jechi icciitii herrega keetti dabalameera",
+  signInMethods: "Maloota seensaa walqabatan",
+  emailPasswordMethod: "Imeelii fi jecha icciitii",
+  googleMethod: "Seensa Google",
+  methodActive: "Hojii irra jira",
+  methodNotSet: "Hin qophoofne",
+  methodConnected: "Walqabateera",
+  methodNotConnected: "Hin walqabanne",
+  linkGoogle: "Herrega Google walqabsiisi",
+  linkGoogleHint: "Herrega Google walfakkaatu walqabsiisuuf jecha icciitii ammaa mirkaneessi.",
+  unlinkGoogle: "Google addaan kutaa",
+  unlinkGoogleHint:
+    "Seensa Google addaan kutuuf jecha icciitii ammaa galchi. Imeelii fi jechi icciitii kee hojjechuu itti fufu.",
+  googleLinkedToast: "Seensi Google walqabateera",
+  googleUnlinkedToast: "Seensi Google addaan citeera",
+  setPasswordFirstHint: "Osoo Google addaan hin kutin dura armaan olitti jecha icciitii qopheessi.",
+};

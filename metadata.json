@@ -1,0 +1,5 @@
+{
+  "name": "Storeifly",
+  "description": "Ethiopia's multi-vendor Spotify-inspired e-commerce marketplace.",
+  "capabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

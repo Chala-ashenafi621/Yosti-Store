@@ -1,0 +1,26 @@
+# Storeifly roadmap
+
+- [x] Cleared copied Drizzle migrations and rescaffolded an empty migration set for this project's database
+- [x] Enable Lovable Cloud (database + auth)
+- [x] Remix setup: new admin + merchant passwords entered, recreated admin (chalaashenafi5@gmail.com) and first merchant (yosti829@gmail.com) accounts — new database is empty
+- [x] Re-add the 100 starter products to the new database, owned by the first merchant's store
+- [x] Item-level order approval + order status history in the database
+- [ ] Sign-in-first site: auth landing page, all shopping pages require an account
+- [x] Registration without email verification by default, on-screen success message; admin Settings switch to require confirmation
+- [ ] Products, orders, stores, wishlist read/written from the database (no browser storage)
+- [ ] Product photo upload to file storage
+- [ ] Merchant: approve/reject own order items; Admin: approve/reject any order
+- [ ] Admin: manage users/roles, merchants, all products
+- [ ] Profile page, forgot/reset password pages
+- [ ] Original Storeifly logo + favicon; Spotify-inspired dark/green design
+- [ ] Working dark/light theme with persistence
+- [ ] Security audit + permission tests; mobile check
+- [ ] Registration success email — blocked: needs a sender domain the user owns
+- [x] Yosti Store: main store name/profile, all products shown under it, merchant ownership kept
+- [ ] Merchant approval + rejection emails (duplicate protection done) — blocked: user must finish sender domain setup
+- [x] Distinct Rejected merchant status (currently rejection = suspended)
+- [x] Security audit with unauthorized-access tests (51/51 pass)
+- [ ] Email audit: delivery evidence — blocked: sender domain setup
+- [x] Restored missing sign-up setup (new accounts get profile, role, merchant record)
+- [ ] Three languages (English default, አማርኛ, Afaan Oromoo): navbar selector, per-user saved choice, settings in profile/merchant/admin, all pages translated
+- [ ] Multilingual emails — blocked: sender domain setup

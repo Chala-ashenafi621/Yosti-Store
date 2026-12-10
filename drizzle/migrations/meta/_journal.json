@@ -1,0 +1,41 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1794241589532,
+      "tag": "0000_restore_signup_trigger",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794241696211,
+      "tag": "0001_merchant_reviews_and_main_store",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794241957798,
+      "tag": "0002_hide_merchant_owner_emails",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1794242190550,
+      "tag": "0003_app_settings_email_confirmation",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1794296232962,
+      "tag": "0004_profile_preferred_language",
+      "breakpoints": true
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Dependencies & Build Outputs
+node_modules
+dist
+dist-ssr
+.output
+.vinxi
+.tanstack/**
+.nitro
+coverage
+*.tsbuildinfo
+
+# Environment & Secrets (never commit local secrets)
+.env
+.env.*
+!.env.example
+*.local
+.dev.vars
+
+# Local Development Data, SQLite Fallbacks, Backups & Captured Dev Emails
+data/*.db
+data/*.db-*
+data/backups/
+data/dev-emails/
+
+# Wrangler / Cloudflare
+.wrangler/
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
