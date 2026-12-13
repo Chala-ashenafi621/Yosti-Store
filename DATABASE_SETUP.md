@@ -52,20 +52,32 @@ SQL_SSL=false
 
 ### Migration Folders Explained
 - **`src/db/schema.ts`**: Authoritative Drizzle PostgreSQL schema (28 tables: `users`, `sessions`, `reset_tokens`, `profiles`, `user_roles`, `categories`, `merchants`, `stores`, `products`, `product_reviews`, `orders`, `order_items`, `order_events`, `wishlists`, `app_settings`, `merchant_notifications`, `email_events`, `newsletter_subscribers`, `uploaded_images`, `rate_limits`, `notifications`, `conversations`, `conversation_participants`, `messages`, `message_reads`, `moderation_reports`, `moderation_actions`, `app_kv`).
-- **`drizzle/pg/`**: Clean standard PostgreSQL migrations generated from `src/db/schema.ts` (starting with `0000_initial_yosti_schema.sql`), used for fresh local PostgreSQL databases.
+- **`drizzle/pg/`**: Standalone PostgreSQL baseline migration generated from the current `src/db/schema.ts`, for an empty database. Existing schemas require an explicit migration-journal baseline before upgrades.
 - **`drizzle/migrations/`**: Preserved historical Supabase-era SQL files (`0000`–`0004`) kept for reference only; do **not** run those against standalone local PostgreSQL because they reference Supabase `auth.users` and `service_role`.
 
-### Run Migrations
+### Fresh Database
 
 ```bash
 npm run db:migrate
+npm run db:seed
 ```
 
-What `scripts/db-migrate.ts` does:
-1. Validates `.env` PostgreSQL variables and tests connectivity.
-2. On a fresh database, runs Drizzle SQL migrations from `drizzle/pg/`.
-3. On an existing database initialized via `drizzle-kit push` (without `drizzle.__drizzle_migrations`), runs `drizzle-kit push` cleanly to sync schema changes without failing on existing tables.
-4. Verifies that all core tables exist.
+The initial migration creates the schema on an empty database. `db:seed` adds
+fictional development data and must not be run against production by default.
+`db:push` applies the schema directly and is only suitable for a new, disposable
+local development database. Never use it against production.
+
+### Migration State and Existing Databases
+
+`npm run db:migrate` validates connection settings and applies reviewed files
+from `drizzle/pg/`. It refuses to run when the migration set is missing or when
+an existing schema has no Drizzle migration journal. It no longer falls back to
+`drizzle-kit push`.
+
+Before migrating an existing database, determine its actual schema and history,
+take a restorable backup, and prepare a reviewed baseline/adoption plan. Do not
+run historical Supabase migrations or `drizzle-kit push` against production.
+No database was connected to or changed during the deployment preparation.
 
 ### Creating Future Schema Changes
 
@@ -74,7 +86,7 @@ What `scripts/db-migrate.ts` does:
    ```bash
    npm run db:generate -- --name describe_your_change
    ```
-3. Apply it locally:
+3. Apply reviewed migrations only after a backup:
    ```bash
    npm run db:migrate
    ```

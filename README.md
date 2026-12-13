@@ -28,7 +28,7 @@ A full-stack, multi-vendor e-commerce marketplace built with **React**, **TanSta
 ## Technologies Used
 
 - **Frontend**: React 19, TypeScript, TanStack Start, TanStack Router, TanStack Query, Tailwind CSS v4, Radix UI, Lucide Icons, Recharts
-- **Backend**: TanStack Start SSR + Nitro (`node-server`), custom HTTP/REST/SSE handler (`src/server.ts`), Zod validation
+- **Backend**: TanStack Start SSR + Nitro (`node-server` locally, Vercel preset in Vercel builds), custom HTTP/REST/SSE handler (`src/server.ts`), Zod validation
 - **Database**: PostgreSQL + Drizzle ORM (`drizzle-orm`, `pg`, `drizzle-kit`)
 - **Auth & Security**: `bcryptjs`, Node `crypto` (HMAC-SHA256 JWT + SHA-256 session tokens), Firebase Client & Admin SDK (`firebase`, `firebase-admin`)
 - **Email**: Resend REST API + optional non-production local file capture (`LOCAL_EMAIL_CAPTURE=true`)
@@ -43,11 +43,11 @@ Yosti Store runs as a **single unified full-stack Node.js process** on port `300
 ```text
 .
 ├── drizzle/
-│   ├── pg/                  # PostgreSQL Drizzle migrations generated from src/db/schema.ts
+│   ├── pg/                  # Standalone PostgreSQL baseline migration for an empty database
 │   └── migrations/          # Historical Supabase-era SQL migrations (reference only)
 ├── public/                  # Static assets (favicon, robots.txt, local product images)
 ├── scripts/
-│   ├── db-migrate.ts        # Connects to PostgreSQL and applies Drizzle migrations/push
+│   ├── db-migrate.ts        # Applies reviewed migrations; refuses implicit schema pushes
 │   ├── db-seed.ts           # Seeds categories, merchants, 100 products, and safe demo data
 │   ├── create-admin.ts      # Interactive/CLI script to create or update local Admin credentials
 │   ├── db-reset.ts          # Development-only database reset (--confirm required)
@@ -73,7 +73,7 @@ Yosti Store runs as a **single unified full-stack Node.js process** on port `300
 
 ## Prerequisites (Ubuntu Linux)
 
-- **Node.js** `22.x` LTS (tested on Node `22.23.5`) and **npm**
+- **Node.js** `24.x` LTS (Firebase SDK dependencies require Node `24.12+`) and **npm**
 - **PostgreSQL** `15+` or `16+` running locally (or accessible over TCP)
 - **Git** and **OpenSSL** (for generating `SESSION_SECRET`)
 
@@ -109,6 +109,9 @@ Yosti Store runs as a **single unified full-stack Node.js process** on port `300
    npm run db:migrate
    npm run db:seed
    ```
+   This migration applies to an empty database. Existing schemas without a
+   Drizzle migration journal are deliberately rejected until explicitly
+   baselined. `db:push` is for disposable local development only.
 
 5. **Create your local administrator account**:
    ```bash
@@ -131,8 +134,8 @@ Yosti Store runs as a **single unified full-stack Node.js process** on port `300
 | `npm run dev` | Start unified frontend + backend development server on `http://localhost:3000` |
 | `npm run build` | Build production bundle into `.output/` |
 | `npm run start` | Run the compiled production server (`node .output/server/index.mjs`) |
-| `npm run db:migrate` | Apply PostgreSQL Drizzle migrations cleanly |
-| `npm run db:push` | Push `src/db/schema.ts` directly to PostgreSQL |
+| `npm run db:migrate` | Apply reviewed PostgreSQL migrations; refuses existing unbaselined schemas |
+| `npm run db:push` | Push `src/db/schema.ts` to a new local development database only; never use for production |
 | `npm run db:generate` | Generate a new SQL migration from `src/db/schema.ts` |
 | `npm run db:seed` | Seed categories, merchants, 100+ products, and safe fictional demo activity |
 | `npm run db:create-admin` | Securely create or update a local administrator account |
@@ -141,6 +144,15 @@ Yosti Store runs as a **single unified full-stack Node.js process** on port `300
 | `npm run lint` | Run ESLint across the repository |
 
 ---
+
+## Production Deployment
+
+The application selects Nitro's Vercel preset on Vercel and targets Node.js 24.
+Production PostgreSQL, secure recovery configuration, Firebase domains, Resend,
+large-file storage, and cross-instance messaging still need setup. See
+[VERCEL_DEPLOYMENT.md](./VERCEL_DEPLOYMENT.md) for the architecture assessment,
+environment-variable matrix, deployment steps, and known blockers. Do not treat
+the app as production-ready until those blockers are resolved.
 
 ## Testing & Verification
 
@@ -164,3 +176,4 @@ USE_PG_FOR_TEST=1 npx vitest run src/test/pg-store-features.test.ts src/test/aut
 - [DATABASE_SETUP.md](./DATABASE_SETUP.md) — PostgreSQL initialization, migrations, seeding, reset, and backups
 - [ARCHITECTURE.md](./ARCHITECTURE.md) — Full-stack technical architecture and security boundaries
 - [TROUBLESHOOTING.md](./TROUBLESHOOTING.md) — Fixes for DB, auth, email, port, and build issues
+- [VERCEL_DEPLOYMENT.md](./VERCEL_DEPLOYMENT.md) — Vercel deployment assessment and instructions

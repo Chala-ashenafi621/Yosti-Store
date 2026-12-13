@@ -834,15 +834,13 @@ function MessagesPage() {
                 <div className="flex shrink-0 items-center gap-2">
                   {currentSummary.orderId && (
                     <Button asChild size="sm" variant="outline">
-                      <Link
-                        to={
-                          user?.role === "admin"
-                            ? "/admin/orders"
-                            : `/orders/${currentSummary.orderId}`
-                        }
-                      >
-                        {t("messaging.viewOrder")}
-                      </Link>
+                      {user?.role === "admin" ? (
+                        <Link to="/admin/orders">{t("messaging.viewOrder")}</Link>
+                      ) : (
+                        <Link to="/orders/$id" params={{ id: currentSummary.orderId }}>
+                          {t("messaging.viewOrder")}
+                        </Link>
+                      )}
                     </Button>
                   )}
                   {currentSummary.productId && (

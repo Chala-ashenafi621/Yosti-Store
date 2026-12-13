@@ -48,7 +48,7 @@ export const createPool = () => {
       password: process.env.SQL_PASSWORD,
       database: process.env.SQL_DB_NAME,
       ssl: getPgSslConfig(),
-      max: 10,
+      max: process.env.VERCEL ? 2 : 10,
       connectionTimeoutMillis: 15000,
     });
 

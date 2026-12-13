@@ -247,7 +247,12 @@ export function Header() {
           )}
 
           {user && (
-            <Link to="/messages" className={iconBtn} aria-label={t("messaging.messages")}>
+            <Link
+              to="/messages"
+              search={{ conversation: undefined, tab: undefined }}
+              className={iconBtn}
+              aria-label={t("messaging.messages")}
+            >
               <MessageSquare className="h-5 w-5" />
               <Badge n={unreadMessageCount} urgent />
             </Link>
@@ -325,7 +330,7 @@ export function Header() {
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
-                  <Link to="/messages">
+                  <Link to="/messages" search={{ conversation: undefined, tab: undefined }}>
                     <MessageSquare className="mr-2 h-4 w-4" />
                     <span className="flex-1">{t("messaging.messages")}</span>
                     {unreadMessageCount > 0 && (
@@ -495,6 +500,7 @@ export function Header() {
                 </Link>
                 <Link
                   to="/messages"
+                  search={{ conversation: undefined, tab: undefined }}
                   onClick={() => setOpen(false)}
                   className="flex items-center justify-between rounded-xl px-3 py-2 hover:bg-muted"
                 >

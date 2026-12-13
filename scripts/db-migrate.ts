@@ -1,4 +1,3 @@
-import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { drizzle } from "drizzle-orm/node-postgres";
@@ -78,12 +77,6 @@ async function main() {
     await pool.query("SELECT 1");
     console.log(`Connected to PostgreSQL (${host}:${port}/${database}).`);
 
-    const usersTableCheck = await pool.query<{ exists: boolean }>(
-      `SELECT EXISTS (
-        SELECT 1 FROM information_schema.tables
-        WHERE table_schema = 'public' AND table_name = 'users'
-      ) AS exists`,
-    );
     const drizzleMetaCheck = await pool.query<{ exists: boolean }>(
       `SELECT EXISTS (
         SELECT 1 FROM information_schema.tables
@@ -91,43 +84,31 @@ async function main() {
       ) AS exists`,
     );
 
-    const hasUsersTable = Boolean(usersTableCheck.rows[0]?.exists);
     const hasDrizzleJournal = Boolean(drizzleMetaCheck.rows[0]?.exists);
-
-    if ((!hasUsersTable || hasDrizzleJournal) && fs.existsSync(migrationsFolder)) {
-      console.log(
-        hasDrizzleJournal
-          ? "Checking for pending Drizzle SQL migrations..."
-          : `Applying Drizzle SQL migrations from ${migrationsFolder}...`,
+    if (!fs.existsSync(migrationsFolder)) {
+      throw new Error(
+        `No reviewed PostgreSQL migration set exists at ${migrationsFolder}. Refusing to run an implicit schema push.`,
       );
-      const db = drizzle(pool);
-      await migrate(db, { migrationsFolder });
-      console.log("Database migrations applied cleanly.");
-    } else {
-      const preCheck = await pool.query<{ table_name: string }>(
-        `SELECT table_name FROM information_schema.tables
-         WHERE table_schema = 'public' AND table_name = ANY($1::text[])`,
-        [EXPECTED_TABLES],
-      );
-      const preFound = new Set(preCheck.rows.map((r) => r.table_name));
-      const preMissing = EXPECTED_TABLES.filter((t) => !preFound.has(t));
-      if (preMissing.length > 0) {
-        console.log(
-          `Existing schema is missing ${preMissing.length} table(s); syncing via drizzle-kit push...`,
-        );
-        const res = spawnSync("npx", ["drizzle-kit", "push"], {
-          stdio: "inherit",
-          env: process.env,
-        });
-        if (res.status !== 0) {
-          process.exit(res.status ?? 1);
-        }
-      } else {
-        console.log(
-          "Existing schema detected without Drizzle migration journal; all 28 tables are already present.",
-        );
-      }
     }
+
+    const existingTables = await pool.query<{ table_name: string }>(
+      `SELECT table_name FROM information_schema.tables
+       WHERE table_schema = 'public' AND table_name = ANY($1::text[])`,
+      [EXPECTED_TABLES],
+    );
+    if (existingTables.rowCount && !hasDrizzleJournal) {
+      throw new Error(
+        "An existing PostgreSQL schema has no Drizzle migration journal. Baseline/adopt it explicitly before applying migrations; no schema changes were made.",
+      );
+    }
+
+    console.log(
+      hasDrizzleJournal
+        ? "Checking for pending Drizzle SQL migrations..."
+        : `Applying Drizzle SQL migrations from ${migrationsFolder}...`,
+    );
+    await migrate(drizzle(pool), { migrationsFolder });
+    console.log("Database migrations applied cleanly.");
 
     const tableCheck = await pool.query<{ table_name: string }>(
       `SELECT table_name FROM information_schema.tables

@@ -21,7 +21,12 @@ export default defineConfig(({ command }) => ({
     ...(command === "build"
       ? [
           nitro({
-            defaultPreset: "node-server",
+            defaultPreset: process.env.VERCEL ? "vercel" : "node-server",
+            vercel: {
+              functions: {
+                runtime: "nodejs24.x",
+              },
+            },
           }),
         ]
       : []),

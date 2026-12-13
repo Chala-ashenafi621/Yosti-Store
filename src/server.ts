@@ -12,6 +12,7 @@ import crypto from "node:crypto";
 import { eq } from "drizzle-orm";
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
+import { getProductionConfigIssues } from "./lib/productionConfig.server";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -116,6 +117,19 @@ function verifyResendWebhookSignature(rawBody: string, headers: Headers, secret:
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      if (process.env.NODE_ENV === "production") {
+        const issues = getProductionConfigIssues(process.env);
+        if (issues.length > 0) {
+          console.error(`[deployment-config] Missing or unsafe settings: ${issues.join(", ")}`);
+          return withSecurityHeaders(
+            Response.json(
+              { ok: false, error: "Production server configuration is incomplete." },
+              { status: 503 },
+            ),
+          );
+        }
+      }
+
       const url = new URL(request.url);
 
       if (url.pathname === "/api/health" && request.method === "GET") {

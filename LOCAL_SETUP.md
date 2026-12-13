@@ -6,25 +6,25 @@ This guide walks through installing, configuring, and running **Yosti Store** fr
 
 ## 1. Required Software
 
-Install the system packages and Node.js 22 LTS:
+Install the system packages and Node.js 24 LTS:
 
 ```bash
 sudo apt update
 sudo apt install -y git curl ca-certificates openssl postgresql postgresql-contrib
 ```
 
-### Install Node.js 22 LTS (recommended via `nvm`)
+### Install Node.js 24 LTS (recommended via `nvm`)
 
 ```bash
 curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | bash
 source ~/.bashrc
-nvm install 22
-nvm use 22
-node -v   # Should print v22.x.x
+nvm install 24
+nvm use 24
+node -v   # Should print v24.x.x
 npm -v    # Should print 10.x.x or newer
 ```
 
-*(If you already have Node.js 22+ installed system-wide, you can skip `nvm`.)*
+*(If you already have Node.js 24.12+ installed system-wide, you can skip `nvm`.)*
 
 ### Ensure PostgreSQL Is Running
 
@@ -104,13 +104,17 @@ Leave `SUPABASE_*`, `RESEND_API_KEY`, and `ADMIN_RECOVERY_SECRET` empty unless y
 
 ---
 
-## 5. Run Migrations & Seed Development Data
+## 5. Initialize the Local Database & Seed Development Data
 
-Apply all PostgreSQL tables, indexes, and constraints:
+Apply the checked-in baseline migration to a new local development database:
 
 ```bash
 npm run db:migrate
 ```
+
+The baseline migration is for an empty database only. Existing schemas without a
+Drizzle migration journal are deliberately rejected until explicitly baselined.
+`db:push` is for a new, disposable local database only; never use it on production.
 
 Populate safe development data (10 categories, 6 stores including the main Yosti Store, 100+ products, 1 sample pending product for approval testing, demo orders, reviews, conversations, and notifications):
 
@@ -139,7 +143,7 @@ You will be prompted for:
 
 ## 7. Start, Access, Stop, and Restart the Application
 
-Yosti Store uses **TanStack Start**, so the React frontend, SSR, `/api/*` endpoints, real-time SSE stream, and database layer all run together in **one unified Node.js server** on port `3000`.
+Yosti Store uses **TanStack Start**, so the React frontend, SSR, `/api/*` endpoints, real-time SSE stream, and database layer all run together in **one unified Node.js server** on port `3000` locally. Vercel uses Nitro's Node Function preset; see `VERCEL_DEPLOYMENT.md` for its multi-instance limitations.
 
 ### Development Mode (with fast compilation)
 

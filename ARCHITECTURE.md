@@ -6,12 +6,21 @@ This document explains the frontend, backend, database, authentication, API, rea
 
 ## 1. Unified Full-Stack Runtime
 
-Yosti Store is built with **TanStack Start** (`@tanstack/react-start`) + **Vite** in development and **Nitro** (`node-server` preset) in production. Instead of running separate frontend and backend processes, one Node.js server on port `3000` serves:
+Yosti Store is built with **TanStack Start** (`@tanstack/react-start`) + **Vite** in development and **Nitro** for production. It can run as one Node.js server locally or as a Vercel Node Function. Instead of running separate frontend and backend processes, one server entry serves:
 
 1. Server-rendered and hydrated React routes (`src/routes/`)
 2. Type-safe TanStack Start server functions (`src/lib/*.functions.ts`)
 3. Custom REST, upload, webhook, and SSE endpoints (`src/server.ts`)
 4. Database query & RPC gateway (`/__mock_supabase` -> `src/db/pgStore.server.ts`)
+
+On Vercel, the production build selects Nitro's `vercel` preset and runs on
+Node.js 24 Functions. The app uses Node-specific modules (`pg`, `node:crypto`,
+and the local-only SQLite fallback), so it is not an edge-runtime application.
+Production requests return HTTP 503 when persistent PostgreSQL, HTTPS URL, TLS
+verification, session-secret, or Admin-recovery configuration is missing.
+Vercel does not share the process-local SSE subscriber registry between
+Function instances; see `VERCEL_DEPLOYMENT.md` before enabling production
+messaging.
 
 ---
 
@@ -54,6 +63,11 @@ Implements server-side business logic and strict role isolation for:
 - Conversations, messages, read receipts, unread count calculations, and complaint metadata enrichment
 - Admin merchant sales statistics
 - Moderation reports & moderation actions (hide/unhide messages, chat restriction, account suspension/ban)
+
+The standard PostgreSQL deployment enforces these permissions in server-side
+application code; the current Drizzle PostgreSQL schema does not define native
+PostgreSQL Row Level Security policies. Do not expose database credentials or
+the application database role to browsers.
 
 ---
 
@@ -134,6 +148,10 @@ If `SQL_*` environment variables are unset (or during default Vitest unit tests 
 - Whenever a message is sent, a conversation is read, or a notification is created, the server persists the state in PostgreSQL first, then pushes typed events (`message:new`, `message:read`, `message:moderated`, `notification:new`, `moderation:updated`) only to authorized participants/roles.
 - Because the registry is in-process, all browser tabs connected to the single Node instance receive live updates locally on Ubuntu without needing Redis or WebSocket brokers. (In multi-instance horizontal scaling, replace the registry with Redis Pub/Sub or Cloud Pub/Sub.)
 
+This process-local fan-out is not cross-instance on Vercel. Persistent messages,
+read receipts, and unread counts remain in PostgreSQL, but live delivery across
+Function instances needs a managed real-time broker and authorization bridge.
+
 ---
 
 ## 8. Email & Notification Architecture
@@ -157,3 +175,7 @@ If `SQL_*` environment variables are unset (or during default Vitest unit tests 
 | Email Delivery | `LOCAL_EMAIL_CAPTURE=true` (local file preview) or Resend test key | `RESEND_API_KEY`, verified `EMAIL_FROM`, `RESEND_WEBHOOK_SECRET` |
 | `SESSION_SECRET` | Generated via `openssl rand -hex 32` in `.env` | Required secret injected by hosting environment |
 | `APP_PUBLIC_URL` | `http://localhost:3000` | Public HTTPS domain (e.g. `https://store.example.com`) |
+
+For Vercel's full assessment, including image upload limits, migration-state
+requirements, asynchronous email caveats, and feature readiness, see
+`VERCEL_DEPLOYMENT.md`.
