@@ -1,7 +1,7 @@
 # Yosti Store
 
 A full-stack, multi-vendor e-commerce marketplace built with **React**, **TanStack Start**, **Tailwind CSS**, **Drizzle ORM**, and **PostgreSQL**, supporting **English**, **Amharic (`አማርኛ`)**, and **Afaan Oromoo** with dark and light themes.
-
+https://yosti-store-977960940788.europe-west2.run.app/
 ---
 
 ## Main Features
